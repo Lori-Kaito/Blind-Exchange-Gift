@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pydantic[email]
+psycopg[binary]
+httpx
+python-dotenv
