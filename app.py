@@ -194,18 +194,24 @@ def home():
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>Blind Christmas Exchange Gift</title>
+      <link
+        rel="icon"
+        type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='27' y='48' width='10' height='11' rx='2' fill='%237c2d12'/%3E%3Cpolygon points='32,6 14,28 50,28' fill='%2315803d'/%3E%3Cpolygon points='32,18 11,40 53,40' fill='%23166534'/%3E%3Cpolygon points='32,29 9,50 55,50' fill='%2314532d'/%3E%3Ccircle cx='26' cy='25' r='3' fill='%23ef4444'/%3E%3Ccircle cx='39' cy='24' r='3' fill='%23facc15'/%3E%3Ccircle cx='22' cy='43' r='3.2' fill='%23facc15'/%3E%3Ccircle cx='34' cy='38' r='3' fill='%2338bdf8'/%3E%3Ccircle cx='43' cy='45' r='3.2' fill='%23ef4444'/%3E%3Cpolygon points='32,2 34.2,7.2 39.8,7.6 35.5,11.2 36.8,16.6 32,13.6 27.2,16.6 28.5,11.2 24.2,7.6 29.8,7.2' fill='%23fde047'/%3E%3C/svg%3E"
+      />
       <style>
         :root {
-          --pine-dark: #0f291e;
-          --pine-mid: #194230;
-          --card-bg: rgba(255, 250, 240, 0.96);
-          --text-main: #1d2923;
-          --text-muted: #4e6158;
+          --pine-deep: #0b2218;
+          --pine-rich: #143828;
+          --card-bg: #fffdf8;
+          --text-main: #1b2822;
+          --text-muted: #4b6056;
           --crimson: #b91c1c;
-          --crimson-hover: #991b1b;
+          --crimson-bright: #dc2626;
+          --crimson-dark: #991b1b;
           --gold: #d97706;
-          --gold-light: #fef3c7;
-          --border: #d6dfd8;
+          --gold-soft: #fef3c7;
+          --border: #d8e2db;
         }
 
         * {
@@ -218,74 +224,170 @@ def home():
           font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           color: var(--text-main);
           background:
-            radial-gradient(circle at 15% 15%, rgba(217, 119, 6, 0.22), transparent 35%),
-            radial-gradient(circle at 85% 10%, rgba(185, 28, 28, 0.25), transparent 40%),
-            linear-gradient(160deg, var(--pine-dark), var(--pine-mid));
-          padding: 32px 16px 48px;
+            radial-gradient(circle at 12% 14%, rgba(250, 204, 21, 0.2), transparent 34%),
+            radial-gradient(circle at 88% 12%, rgba(220, 38, 38, 0.24), transparent 38%),
+            radial-gradient(circle at 50% 95%, rgba(22, 101, 52, 0.35), transparent 50%),
+            linear-gradient(165deg, var(--pine-deep), var(--pine-rich));
+          padding: 28px 16px 52px;
           position: relative;
           overflow-x: hidden;
         }
 
-        /* Subtle festive snow dots */
-        body::before {
-          content: "";
+        /* Gentle drifting snow */
+        .snowflakes {
           position: fixed;
           inset: 0;
           pointer-events: none;
-          background-image:
-            radial-gradient(2px 2px at 12% 20%, rgba(255, 255, 255, 0.55), transparent),
-            radial-gradient(3px 3px at 28% 65%, rgba(255, 255, 255, 0.4), transparent),
-            radial-gradient(2px 2px at 45% 30%, rgba(255, 255, 255, 0.5), transparent),
-            radial-gradient(2.5px 2.5px at 67% 50%, rgba(255, 255, 255, 0.45), transparent),
-            radial-gradient(2px 2px at 82% 25%, rgba(255, 255, 255, 0.55), transparent),
-            radial-gradient(3px 3px at 90% 75%, rgba(255, 255, 255, 0.35), transparent);
           z-index: 0;
+          overflow: hidden;
+        }
+
+        .flake {
+          position: absolute;
+          top: -12px;
+          color: rgba(255, 255, 255, 0.75);
+          font-size: 1rem;
+          animation: fall linear infinite;
+          user-select: none;
+        }
+
+        .flake:nth-child(1) { left: 8%; font-size: 0.85rem; animation-duration: 11s; animation-delay: 0s; }
+        .flake:nth-child(2) { left: 20%; font-size: 1.15rem; animation-duration: 14s; animation-delay: -3s; }
+        .flake:nth-child(3) { left: 34%; font-size: 0.75rem; animation-duration: 10s; animation-delay: -6s; }
+        .flake:nth-child(4) { left: 50%; font-size: 1.1rem; animation-duration: 13s; animation-delay: -2s; }
+        .flake:nth-child(5) { left: 66%; font-size: 0.9rem; animation-duration: 12s; animation-delay: -8s; }
+        .flake:nth-child(6) { left: 80%; font-size: 1.2rem; animation-duration: 15s; animation-delay: -4s; }
+        .flake:nth-child(7) { left: 92%; font-size: 0.8rem; animation-duration: 10.5s; animation-delay: -7s; }
+
+        @keyframes fall {
+          0% {
+            transform: translateY(-10px) translateX(0px);
+            opacity: 0;
+          }
+          15% {
+            opacity: 0.85;
+          }
+          85% {
+            opacity: 0.85;
+          }
+          100% {
+            transform: translateY(105vh) translateX(18px);
+            opacity: 0;
+          }
         }
 
         .container {
           position: relative;
           z-index: 1;
-          max-width: 540px;
+          max-width: 550px;
           margin: 0 auto;
           background: var(--card-bg);
-          border: 2px solid rgba(217, 119, 6, 0.45);
-          border-radius: 18px;
-          padding: 28px 24px;
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+          border: 2px solid rgba(217, 119, 6, 0.5);
+          border-radius: 20px;
+          padding: 0 0 28px;
+          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
+          overflow: hidden;
         }
 
-        .top-ribbon {
+        /* Candy-cane & festive header stripe */
+        .candy-bar {
+          height: 10px;
+          background: repeating-linear-gradient(
+            -45deg,
+            #b91c1c,
+            #b91c1c 10px,
+            #fffdf8 10px,
+            #fffdf8 20px,
+            #15803d 20px,
+            #15803d 30px,
+            #fffdf8 30px,
+            #fffdf8 40px
+          );
+        }
+
+        /* Twinkling string lights across top of card */
+        .lights {
+          display: flex;
+          justify-content: space-around;
+          padding: 10px 20px 2px;
+          background: #102b1f;
+          border-bottom: 1px solid #234d3a;
+        }
+
+        .bulb {
+          width: 10px;
+          height: 13px;
+          border-radius: 50% 50% 45% 45%;
           display: inline-block;
-          background: var(--gold-light);
+          animation: twinkle 1.8s ease-in-out infinite alternate;
+        }
+
+        .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.45s; }
+        .bulb:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 0.9s; }
+        .bulb:nth-child(4n+4) { background: #4ade80; box-shadow: 0 0 8px #4ade80; animation-delay: 1.35s; }
+
+        @keyframes twinkle {
+          from { opacity: 0.45; transform: scale(0.92); }
+          to { opacity: 1; transform: scale(1.08); }
+        }
+
+        .content {
+          padding: 22px 24px 0;
+        }
+
+        .badge-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          flex-wrap: wrap;
+          margin-bottom: 10px;
+        }
+
+        .ribbon {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: var(--gold-soft);
           color: #92400e;
           border: 1px solid #f59e0b;
-          font-size: 0.78rem;
+          font-size: 0.76rem;
           font-weight: 700;
           letter-spacing: 0.04em;
           text-transform: uppercase;
           padding: 4px 10px;
           border-radius: 999px;
-          margin-bottom: 10px;
+        }
+
+        .secret-pill {
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: #991b1b;
+          background: #fee2e2;
+          border: 1px solid #fca5a5;
+          padding: 4px 10px;
+          border-radius: 999px;
         }
 
         h2 {
           margin: 0 0 6px;
           font-size: 1.65rem;
-          color: var(--pine-dark);
+          color: var(--pine-deep);
           line-height: 1.2;
         }
 
         .subtitle {
           margin: 0 0 18px;
           color: var(--text-muted);
-          font-size: 0.95rem;
-          line-height: 1.45;
+          font-size: 0.94rem;
+          line-height: 1.48;
         }
 
         .status {
           background: #ecfdf5;
-          border: 1px solid #a7f3d0;
-          color: #065f46;
+          border: 1px solid #86efac;
+          color: #14532d;
           padding: 12px 14px;
           border-radius: 12px;
           margin-bottom: 20px;
@@ -295,8 +397,8 @@ def home():
 
         .status.done {
           background: #fef3c7;
-          border-color: #fcd34d;
-          color: #92400e;
+          border-color: #f59e0b;
+          color: #78350f;
         }
 
         label {
@@ -331,8 +433,8 @@ def home():
         input:focus,
         textarea:focus {
           outline: none;
-          border-color: var(--crimson);
-          box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+          border-color: var(--crimson-bright);
+          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
         }
 
         button {
@@ -341,18 +443,18 @@ def home():
           width: 100%;
           border: none;
           border-radius: 12px;
-          background: linear-gradient(135deg, var(--crimson), #dc2626);
+          background: linear-gradient(135deg, var(--crimson), var(--crimson-bright));
           color: #ffffff;
           font-family: inherit;
           font-size: 1rem;
           font-weight: 700;
           cursor: pointer;
-          box-shadow: 0 8px 18px rgba(185, 28, 28, 0.28);
+          box-shadow: 0 8px 18px rgba(185, 28, 28, 0.3);
           transition: transform 0.12s ease, background 0.15s ease;
         }
 
         button:hover {
-          background: linear-gradient(135deg, var(--crimson-hover), var(--crimson));
+          background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
           transform: translateY(-1px);
         }
 
@@ -392,40 +494,68 @@ def home():
           font-size: 0.82rem;
           color: var(--text-muted);
           text-align: center;
-          line-height: 1.4;
+          line-height: 1.45;
         }
       </style>
     </head>
     <body>
+      <div class="snowflakes" aria-hidden="true">
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❄</span>
+        <span class="flake">❆</span>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❄</span>
+      </div>
+
       <main class="container">
-        <div class="top-ribbon">Holiday Secret Draw</div>
-        <h2>Christmas Exchange Gift</h2>
-        <p class="subtitle">
-          Pick a secret codename and share your wishlist. Nobody sees who anyone is—emails go out automatically once everyone submits!
-        </p>
+        <div class="candy-bar" aria-hidden="true"></div>
+        <div class="lights" aria-hidden="true">
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+          <span class="bulb"></span>
+        </div>
 
-        <div class="status" id="status">Loading submission count...</div>
+        <div class="content">
+          <div class="badge-row">
+            <span class="ribbon">🎄 Family Christmas Draw</span>
+            <span class="secret-pill">🤫 Blind Codenames</span>
+          </div>
 
-        <form id="form">
-          <label for="email">Your Email</label>
-          <span class="hint">Where you'll receive the codename and wishlist of who you're gifting.</span>
-          <input type="email" id="email" required placeholder="you@example.com" />
+          <h2>Exchange Gift Wishlist</h2>
+          <p class="subtitle">
+            Enter your email, pick a secret codename, and share your wishlist. Once every family member submits, everyone gets an email with who they're gifting!
+          </p>
 
-          <label for="codename">Your Codename</label>
-          <span class="hint">Choose something fun and unique—no real names needed.</span>
-          <input type="text" id="codename" required placeholder="e.g., Crimson Reindeer" />
+          <div class="status" id="status">Loading submission count...</div>
 
-          <label for="wishlist">Your Wishlist</label>
-          <span class="hint">Add gift ideas, colors, snacks, or helpful preferences.</span>
-          <textarea id="wishlist" rows="4" required placeholder="e.g., Cozy socks, coffee beans, board games..."></textarea>
+          <form id="form">
+            <label for="email">Your Email</label>
+            <span class="hint">Where you'll receive the codename and wishlist of who you're gifting.</span>
+            <input type="email" id="email" required placeholder="you@example.com" />
 
-          <button type="submit">Submit Codename &amp; Wishlist</button>
-        </form>
+            <label for="codename">Your Codename</label>
+            <span class="hint">Pick a unique holiday codename—no real names needed.</span>
+            <input type="text" id="codename" required placeholder="e.g., Jingle Fox" />
 
-        <div class="result" id="result"></div>
+            <label for="wishlist">Your Wishlist</label>
+            <span class="hint">Share gift ideas, favorite snacks, colors, or helpful notes.</span>
+            <textarea id="wishlist" rows="4" required placeholder="e.g., Warm hoodies, coffee, snacks, board games..."></textarea>
 
-        <div class="footer-note">
-          Blind codename draw • Emails only send after every family member joins.
+            <button type="submit">🎄 Submit Codename &amp; Wishlist</button>
+          </form>
+
+          <div class="result" id="result"></div>
+
+          <div class="footer-note">
+            ✨ Emails are sent only after all submissions are complete • Nobody sees who anyone is beforehand.
+          </div>
         </div>
       </main>
 
@@ -436,10 +566,10 @@ def home():
           const el = document.getElementById('status');
           if (data.draw_completed) {
             el.className = 'status done';
-            el.textContent = `All ${data.total_participants} submissions are in — assignment emails have been sent!`;
+            el.textContent = `🎁 All ${data.total_participants} submissions are in — assignment emails have been sent!`;
           } else {
             el.className = 'status';
-            el.textContent = `Submissions received: ${data.submitted_count} / ${data.total_participants}`;
+            el.textContent = `🎄 Submissions received: ${data.submitted_count} / ${data.total_participants}`;
           }
         }
 
