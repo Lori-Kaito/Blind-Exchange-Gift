@@ -623,12 +623,12 @@ def home():
         <div class="content">
           <div class="badge-row">
             <span class="ribbon">🎄 Family Christmas Draw</span>
-            <span class="secret-pill">💰 ₱200 Budget Only</span>
+            <span class="secret-pill">💰 Worth ₱200 </span>
           </div>
 
           <h2>Exchange Gift Wishlist</h2>
           <p class="subtitle">
-            Enter your email, pick a secret codename, and share your wishlist (worth <strong>₱200</strong>). Once every family member submits, everyone gets an email with who they're gifting!
+            Enter your email, pick a secret codename, and share your wishlist. Once every family member submits, randomly everyone gets an email with who they're gifting!
           </p>
 
           <div class="status" id="status">Loading submission count...</div>
