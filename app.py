@@ -652,19 +652,52 @@ def home():
           <div class="result" id="result"></div>
 
           <div class="footer-note">
-            ✨ Emails are sent only after all submissions are complete • Nobody sees who anyone is beforehand.
+            ✨ Emails are sent only after all submissions are complete • Nobody sees who anyone else is beforehand.<br />
+            📬 <strong>Tip:</strong> Once all submissions are in, check your <strong>Promotions</strong> tab or <strong>Spam</strong> folder if you don't see the email in Primary!
           </div>
         </div>
       </main>
 
       <script>
+        const STORAGE_KEY = 'blind_exchange_submitted_codename';
+
+        function applyDeviceLock() {
+          const savedCodename = localStorage.getItem(STORAGE_KEY);
+          const form = document.getElementById('form');
+          let lockBanner = document.getElementById('device-lock-banner');
+
+          if (savedCodename) {
+            form.style.display = 'none';
+            if (!lockBanner) {
+              lockBanner = document.createElement('div');
+              lockBanner.id = 'device-lock-banner';
+              lockBanner.className = 'result show ok';
+              lockBanner.style.marginTop = '0';
+              form.parentNode.insertBefore(lockBanner, form);
+            }
+            lockBanner.innerHTML = `
+              ✅ <strong>You're already registered on this device</strong> as <strong>${savedCodename}</strong>.<br />
+              <span style="font-size:0.84rem; display:inline-block; margin-top:6px;">
+                Sharing this phone with another family member?
+                <a href="#" id="unlock-device" style="color:#065f46; font-weight:700;">Submit another entry</a>
+              </span>
+            `;
+            document.getElementById('unlock-device').addEventListener('click', (e) => {
+              e.preventDefault();
+              localStorage.removeItem(STORAGE_KEY);
+              lockBanner.remove();
+              form.style.display = 'block';
+            });
+          }
+        }
+
         async function refreshStatus() {
           const res = await fetch('/api/status');
           const data = await res.json();
           const el = document.getElementById('status');
           if (data.draw_completed) {
             el.className = 'status done';
-            el.textContent = `🎁 All ${data.total_participants} submissions are in — assignment emails have been sent!`;
+            el.textContent = `🎁 All ${data.total_participants} submissions are in — assignment emails have been sent! (Check Promotions or Spam if not in Primary)`;
           } else {
             el.className = 'status';
             el.textContent = `🎄 Submissions received: ${data.submitted_count} / ${data.total_participants}`;
@@ -699,7 +732,9 @@ def home():
             resultEl.className = res.ok ? 'result show ok' : 'result show err';
 
             if (res.ok) {
+              localStorage.setItem(STORAGE_KEY, payload.codename.trim());
               e.target.reset();
+              applyDeviceLock();
               refreshStatus();
             }
           } catch (err) {
@@ -711,6 +746,7 @@ def home():
           }
         });
 
+        applyDeviceLock();
         refreshStatus();
       </script>
     </body>
