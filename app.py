@@ -623,12 +623,12 @@ def home():
         <div class="content">
           <div class="badge-row">
             <span class="ribbon">🎄 Family Christmas Draw</span>
-            <span class="secret-pill">🤫 Blind Codenames</span>
+            <span class="secret-pill">💰 ₱200 Budget Only</span>
           </div>
 
           <h2>Exchange Gift Wishlist</h2>
           <p class="subtitle">
-            Enter your email, pick a secret codename, and share your wishlist. Once every family member submits, everyone gets an email with who they're gifting!
+            Enter your email, pick a secret codename, and share your wishlist (worth <strong>₱200</strong>). Once every family member submits, everyone gets an email with who they're gifting!
           </p>
 
           <div class="status" id="status">Loading submission count...</div>
@@ -642,7 +642,7 @@ def home():
             <span class="hint">Pick a unique holiday codename—no real names needed.</span>
             <input type="text" id="codename" required placeholder="e.g., Jingle Fox" />
 
-            <label for="wishlist">Your Wishlist</label>
+            <label for="wishlist">Your Wishlist (Worth ₱200)</label>
             <span class="hint">Share gift ideas, favorite snacks, colors, or helpful notes.</span>
             <textarea id="wishlist" rows="4" required placeholder="e.g., Warm hoodies, coffee, snacks, board games..."></textarea>
 
