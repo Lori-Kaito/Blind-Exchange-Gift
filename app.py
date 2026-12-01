@@ -1,4 +1,5 @@
 import os
+import html
 import random
 import httpx
 from dotenv import load_dotenv
@@ -8,12 +9,12 @@ from pydantic import BaseModel, EmailStr
 import psycopg
 from psycopg.rows import dict_row
 
-load_dotenv()
+load_dotenv(override=True)
 
 TOTAL_PARTICIPANTS = int(os.getenv("TOTAL_PARTICIPANTS", "10"))
 DATABASE_URL = os.getenv("DATABASE_URL", "")
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-SENDER_EMAIL = os.getenv("SENDER_EMAIL", "onboarding@resend.dev")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+SENDER_EMAIL = os.getenv("SENDER_EMAIL", "")
 
 app = FastAPI(title="Blind Exchange Gift")
 
@@ -72,32 +73,115 @@ def generate_derangement(ids: list[int]) -> dict[int, int]:
 
 
 def send_assignment_email(to_email: str, target_codename: str, target_wishlist: str):
-    if not RESEND_API_KEY:
-        raise RuntimeError("RESEND_API_KEY is not set.")
+    if not BREVO_API_KEY or not SENDER_EMAIL:
+        raise RuntimeError("BREVO_API_KEY or SENDER_EMAIL is not set.")
 
     body_text = (
-        "Everyone has submitted their codenames and wishlists!\n\n"
+        "🎄 Everyone has submitted their codenames and wishlists!\n\n"
         "Here is who you will be gifting for the Christmas exchange:\n"
-        f"Codename: {target_codename}\n"
-        f"Wishlist:\n{target_wishlist}\n\n"
-        "Remember: nobody knows who anyone else is until the reveal!"
+        f"🎁 Codename: {target_codename}\n"
+        f"📜 Wishlist:\n{target_wishlist}\n\n"
+        "🤫 Remember: nobody knows who anyone else is until the reveal!"
     )
 
+    safe_codename = html.escape(target_codename)
+    safe_wishlist = html.escape(target_wishlist).replace("\n", "<br>")
+
+    body_html = f"""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    </head>
+    <body style="margin:0; padding:24px 12px; background-color:#0b2218; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color:#1b2822;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+          <td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px; background-color:#fffdf8; border:2px solid #d97706; border-radius:16px; overflow:hidden;">
+              <!-- Festive Top Strip -->
+              <tr>
+                <td style="background-color:#b91c1c; height:8px; font-size:0; line-height:0;">&nbsp;</td>
+              </tr>
+              <!-- Header Banner -->
+              <tr>
+                <td align="center" style="background-color:#143828; padding:24px 20px;">
+                  <div style="font-size:28px; line-height:1.2; margin-bottom:6px;">❄️ 🎄 ❄️</div>
+                  <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:0.3px;">
+                    Christmas Exchange Gift
+                  </h1>
+                  <p style="margin:6px 0 0; font-size:13px; color:#fde68a; font-weight:600; text-transform:uppercase; letter-spacing:1px;">
+                    Official Secret Draw Assignment
+                  </p>
+                </td>
+              </tr>
+              <!-- Main Content -->
+              <tr>
+                <td style="padding:26px 24px;">
+                  <p style="margin:0 0 16px; font-size:15px; line-height:1.55; color:#1b2822;">
+                    Ho, ho, ho! Everyone has submitted their codenames and wishlists. Here is the person you'll be gifting this Christmas:
+                  </p>
+
+                  <!-- Gift Recipient Card -->
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fef3c7; border:1.5px solid #f59e0b; border-radius:12px; margin:18px 0;">
+                    <tr>
+                      <td style="padding:18px 20px;">
+                        <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#92400e;">
+                          🎁 Your Giftee's Codename
+                        </div>
+                        <div style="margin:4px 0 16px; font-size:22px; font-weight:800; color:#991b1b;">
+                          {safe_codename}
+                        </div>
+
+                        <div style="border-top:1px dashed #d97706; padding-top:14px;">
+                          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#92400e; margin-bottom:6px;">
+                            📜 Their Wishlist
+                          </div>
+                          <div style="font-size:15px; line-height:1.6; color:#1b2822;">
+                            {safe_wishlist}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <p style="margin:18px 0 0; padding:12px 14px; background-color:#ecfdf5; border:1px solid #86efac; border-radius:10px; font-size:13.5px; line-height:1.5; color:#14532d;">
+                    🤫 <strong>Keep it a secret!</strong> Nobody knows who anyone else is until the big gift reveal.
+                  </p>
+                </td>
+              </tr>
+              <!-- Footer -->
+              <tr>
+                <td align="center" style="padding:14px 20px 20px; border-top:1px dashed #cbd5e1; font-size:12px; color:#4b6056;">
+                  ✨ Sent by your Family Blind Exchange Gift App ✨
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+    """
+
     resp = httpx.post(
-        "https://api.resend.com/emails",
+        "https://api.brevo.com/v3/smtp/email",
         headers={
-            "Authorization": f"Bearer {RESEND_API_KEY}",
+            "api-key": BREVO_API_KEY,
             "Content-Type": "application/json",
+            "Accept": "application/json",
         },
         json={
-            "from": SENDER_EMAIL,
-            "to": [to_email],
-            "subject": "Your Christmas Exchange Gift Assignment",
-            "text": body_text,
+            "sender": {"name": "Christmas Exchange Gift", "email": SENDER_EMAIL},
+            "to": [{"email": to_email}],
+            "subject": "🎄 Your Christmas Exchange Gift Assignment",
+            "textContent": body_text,
+            "htmlContent": body_html,
         },
         timeout=15.0,
     )
-    resp.raise_for_status()
+    if resp.is_error:
+        raise RuntimeError(f"Brevo error ({resp.status_code}): {resp.text}")
 
 
 @app.get("/api/status")
@@ -144,7 +228,6 @@ def submit_entry(data: Submission):
                 "INSERT INTO participants (email, codename, wishlist) VALUES (%s, %s, %s)",
                 (email, codename, wishlist),
             )
-            conn.commit()
         except psycopg.IntegrityError:
             conn.rollback()
             raise HTTPException(
@@ -152,31 +235,43 @@ def submit_entry(data: Submission):
                 detail="That email or codename has already been submitted.",
             )
 
-        rows = conn.execute("SELECT id, email, codename, wishlist FROM participants ORDER BY id").fetchall()
+        rows = conn.execute(
+            "SELECT id, email, codename, wishlist FROM participants ORDER BY id"
+        ).fetchall()
+
         if len(rows) == TOTAL_PARTICIPANTS:
             ids = [r["id"] for r in rows]
             by_id = {r["id"]: r for r in rows}
             mapping = generate_derangement(ids)
 
-            for giver_id, receiver_id in mapping.items():
-                giver = by_id[giver_id]
-                receiver = by_id[receiver_id]
-                send_assignment_email(
-                    to_email=giver["email"],
-                    target_codename=receiver["codename"],
-                    target_wishlist=receiver["wishlist"],
-                )
-                conn.execute(
-                    "UPDATE participants SET assigned_to_id = %s, email_sent = TRUE WHERE id = %s",
-                    (receiver_id, giver_id),
+            try:
+                for giver_id, receiver_id in mapping.items():
+                    giver = by_id[giver_id]
+                    receiver = by_id[receiver_id]
+                    send_assignment_email(
+                        to_email=giver["email"],
+                        target_codename=receiver["codename"],
+                        target_wishlist=receiver["wishlist"],
+                    )
+                    conn.execute(
+                        "UPDATE participants SET assigned_to_id = %s, email_sent = TRUE WHERE id = %s",
+                        (receiver_id, giver_id),
+                    )
+                conn.execute("UPDATE meta SET value = 'true' WHERE key = 'draw_completed'")
+                conn.commit()
+            except Exception as exc:
+                conn.rollback()
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Failed to send assignment emails: {exc}",
                 )
 
-            conn.execute("UPDATE meta SET value = 'true' WHERE key = 'draw_completed'")
-            conn.commit()
             return {
                 "message": "Final submission received! Assignment emails have now been sent to everyone.",
                 "draw_completed": True,
             }
+
+        conn.commit()
 
     remaining = TOTAL_PARTICIPANTS - (count + 1)
     return {
@@ -233,7 +328,6 @@ def home():
           overflow-x: hidden;
         }
 
-        /* Gentle drifting snow */
         .snowflakes {
           position: fixed;
           inset: 0;
@@ -289,7 +383,6 @@ def home():
           overflow: hidden;
         }
 
-        /* Candy-cane & festive header stripe */
         .candy-bar {
           height: 10px;
           background: repeating-linear-gradient(
@@ -305,7 +398,6 @@ def home():
           );
         }
 
-        /* Twinkling string lights across top of card */
         .lights {
           display: flex;
           justify-content: space-around;
@@ -462,6 +554,12 @@ def home():
           transform: translateY(0);
         }
 
+        button:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+          transform: none;
+        }
+
         .result {
           margin-top: 16px;
           padding: 12px 14px;
@@ -576,25 +674,40 @@ def home():
         document.getElementById('form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const resultEl = document.getElementById('result');
-          const payload = {
-            email: document.getElementById('email').value,
-            codename: document.getElementById('codename').value,
-            wishlist: document.getElementById('wishlist').value
-          };
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting...';
 
-          const res = await fetch('/api/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json();
+          try {
+            const payload = {
+              email: document.getElementById('email').value,
+              codename: document.getElementById('codename').value,
+              wishlist: document.getElementById('wishlist').value
+            };
 
-          resultEl.textContent = data.message || data.detail;
-          resultEl.className = res.ok ? 'result show ok' : 'result show err';
+            const res = await fetch('/api/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
 
-          if (res.ok) {
-            e.target.reset();
-            refreshStatus();
+            const rawText = await res.text();
+            let data = {};
+            try { data = JSON.parse(rawText); } catch (_) {}
+
+            resultEl.textContent = data.message || data.detail || rawText || `Request failed (${res.status})`;
+            resultEl.className = res.ok ? 'result show ok' : 'result show err';
+
+            if (res.ok) {
+              e.target.reset();
+              refreshStatus();
+            }
+          } catch (err) {
+            resultEl.textContent = 'Network error: ' + err.message;
+            resultEl.className = 'result show err';
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🎄 Submit Codename & Wishlist';
           }
         });
 
